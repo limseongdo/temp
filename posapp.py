@@ -31,21 +31,21 @@ if uploaded :
         st.sidebar.error(str(exc))
 else :
     sample_path = Path(__file__).resolve().parent / "data" / "sales.csv"
-    try:
-        parse_sales(sample_path.read_bytes())
-    except:
-        sample_path = [{"product": "book", "quantity": 2, "price": 12000}, 
+    if sample_path.exists():
+        base_rows = parse_sales(sample_path.read_bytes())
+    else :
+        base_rows = [{"product": "book", "quantity": 2, "price": 12000}, 
                        {"product": "pen", "quantity": 5, "price": 1500}]
 all_rows = base_rows + st.session_state.pos_orders
 
 tab1, tab2, tab3 = st.tabs(["📊매출 대시보드", "💳POS 주문 입력", "💬매출 도우미 챗봇"])
 with tab1:
-    options = ["전체"] + sorted({row["product"] for row in all_rows})
-    selected = st.selectbox (label="조회할 상품 선택:")
+    options = ["전체"] + sorted({str(row["product"]) for row in all_rows if row.get("product") is not None})
+    selected = st.selectbox(label="조회할 상품 선택", options=options)
     if selected == "전체":
         filtered = all_rows
     else :
-        filtered = [r for r in all_rows if r["product"] == selected]
+        filtered = [r for r in all_rows if str(r["product"]) == selected]
     summary = get_cached_summary(filtered)
     col1, col2, col3 = st.columns(3)
     with col1:
@@ -59,7 +59,7 @@ with tab1:
         st.subheader("상세 거래 내역")
         if filtered:
             df = pd.DataFrame(filtered)
-            df["subtotal"] = df["qauntity"] * df["price"]
+            df["subtotal"] = df["quantity"] * df["price"]
             st.dataframe(df, use_container_width=True, hide_index=True)
         else:
             st.info("표시할 데이터가 없습니다.")
@@ -69,12 +69,12 @@ with tab1:
             st.bar_chart(summary["by_product"])
 with tab2:
     st.subheader("신규 현장 주문 등록")
-    st.form("pos_form", clear_on_submit=True)
-    p_name = st.text_input("상품명 (1~40자)")
-    c1, c2 = st.columns(2)
-    p_qty = c1.number_input("수량", min_value=1, max_value=1000, value=1)
-    p_price = c2.number_input("단가 (원)", min_value=100, max_value=1_000_000, value=5000, step=500)
-    submitted = st.form_submit_button("주문 추가")
+    with st.form("pos_form", clear_on_submit=True):
+        p_name = st.text_input("상품명 (1~40자)")
+        c1, c2 = st.columns(2)
+        p_qty = c1.number_input("수량", min_value=1, max_value=1000, value=1)
+        p_price = c2.number_input("단가 (원)", min_value=100, max_value=1_000_000, value=5000, step=500)
+        submitted = st.form_submit_button("주문 추가")
     if submitted: 
         clean_name= p_name.strip()
         if not clean_name or len(clean_name) > 40:
