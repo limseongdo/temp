@@ -101,7 +101,7 @@ with tab3:
 
     total_summary = get_cached_summary(all_rows)
 
-    if "총매출" in prompt or "매출" in prompt:
+    if "총매출" in prompt or "매출" in prompt():
         reply = f"현재 누적 총매출은 **{total_summary['revenue']:,}원**입니다."
     elif "인기" in prompt or "가장" in prompt or "상품" in prompt:
         if total_summary.get("by_product"):
