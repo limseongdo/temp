@@ -104,21 +104,21 @@ with tab3:
         with st.chat_message("user"):
             st.write(prompt)
 
-    total_summary = get_cached_summary(all_rows)
+        total_summary = get_cached_summary(all_rows)
 
-    if "총매출" in prompt or "매출" in prompt:
-        reply = f"현재 누적 총매출은 **{total_summary['revenue']:,}원**입니다."
-    elif "인기" in prompt or "가장" in prompt or "상품" in prompt:
-        if total_summary("by_product"):
-            best = max(total_summary["by_product"].items(), key=lambda x: x[1])
-            reply = f"매출 1위 상품은 **{best[0]}**이며, 총 **{best[1]:,}원**의 매출을 기록했습니다."
+        if "총매출" in prompt or "매출" in prompt:
+            reply = f"현재 누적 총매출은 **{total_summary['revenue']:,}원**입니다."
+        elif "인기" in prompt or "가장" in prompt or "상품" in prompt:
+            if total_summary("by_product"):
+                best = max(total_summary["by_product"].items(), key=lambda x: x[1])
+                reply = f"매출 1위 상품은 **{best[0]}**이며, 총 **{best[1]:,}원**의 매출을 기록했습니다."
+            else:
+                reply = "아직 등록된 상품 데이터가 없습니다."
+        elif "수량" in prompt or "건수" in prompt:
+            reply = f"총 거래 건수는 **{len(all_rows)}건**, 총 판매 수량은 **{total_summary['quantity']:,}개**입니다."
         else:
-            reply = "아직 등록된 상품 데이터가 없습니다."
-    elif "수량" in prompt or "건수" in prompt:
-        reply = f"총 거래 건수는 **{len(all_rows)}건**, 총 판매 수량은 **{total_summary['quantity']:,}개**입니다."
-    else:
-        reply = "질문을 이해하지 못했습니다. **총매출**, **인기 상품**, **판매 수량** 키워드를 포함해 질문해 주세요!"
+            reply = "질문을 이해하지 못했습니다. **총매출**, **인기 상품**, **판매 수량** 키워드를 포함해 질문해 주세요!"
 
-    st.session_state.messages.append({"role": "assistant", "content": reply})
-    with st.chat_message("assistant"):
-        st.write(reply)
+        st.session_state.messages.append({"role": "assistant", "content": reply})
+        with st.chat_message("assistant"):
+            st.write(reply)
