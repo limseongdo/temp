@@ -89,9 +89,14 @@ with tab2:
 
 with tab3:
     st.subheader("데이터 기반 간단 Q&A")
+
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
             st.write(msg["content"])
+
     prompt = st.chat_input("매출에 대해 질문해보세요 (예: 총매출 알려줘, 가장 잘 팔린 상품은?)")
 
     if prompt:
@@ -101,10 +106,10 @@ with tab3:
 
     total_summary = get_cached_summary(all_rows)
 
-    if "총매출" in prompt or "매출" in prompt():
+    if "총매출" in prompt or "매출" in prompt:
         reply = f"현재 누적 총매출은 **{total_summary['revenue']:,}원**입니다."
     elif "인기" in prompt or "가장" in prompt or "상품" in prompt:
-        if total_summary.get("by_product"):
+        if total_summary("by_product"):
             best = max(total_summary["by_product"].items(), key=lambda x: x[1])
             reply = f"매출 1위 상품은 **{best[0]}**이며, 총 **{best[1]:,}원**의 매출을 기록했습니다."
         else:
